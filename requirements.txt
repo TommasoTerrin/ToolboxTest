@@ -1,0 +1,4 @@
+# Per testarlo usa toolbox-core come prima cosa principale (poi useremo da datapizza-ai)
+pymongo==4.6.1
+toolbox-core
+neo4j

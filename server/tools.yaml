@@ -1,0 +1,52 @@
+sources:
+  my-postgres:
+    kind: postgres
+    host: ${POSTGRES_HOST}
+    port: ${POSTGRES_PORT}
+    user: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    database: ${POSTGRES_DB}
+
+  my-neo4j:
+    kind: neo4j
+    uri: ${NEO4J_URI}
+    user: ${NEO4J_USER}
+    password: ${NEO4J_PASSWORD}
+    database: ${NEO4J_DATABASE}
+
+tools:
+  search_artists:
+    kind: postgres-sql
+    description: Search for artists in the PostgreSQL database by name.
+    source: my-postgres
+    statement: >
+      SELECT "ArtistId", "Name" FROM "Artist" WHERE "Name" ILIKE '%' || $1 || '%' LIMIT 20;
+    parameters:
+      - name: name
+        type: string
+        description: Artist name to search for (partial match).
+        required: true
+
+  get_album_reviews:
+    kind: neo4j-cypher
+    description: Get reviews for a specific album from the graph database.
+    source: my-neo4j
+    statement: >
+      MATCH (r:Review)-[:ABOUT]->(a:Album {id: $album_id}) RETURN r.rating AS rating, r.comment AS comment
+    parameters:
+      - name: album_id
+        type: integer
+        description: The AlbumId.
+        required: true
+
+  find_user_listening_history:
+    kind: neo4j-cypher
+    description: Find what albums a user (by ID) has listened to.
+    source: my-neo4j
+    statement: >
+      MATCH (u:User {id: $user_id})-[:LISTENED_TO]->(a:Album) RETURN u.name AS user, a.title AS album
+    parameters:
+      - name: user_id
+        type: integer
+        description: The User ID.
+        required: true
